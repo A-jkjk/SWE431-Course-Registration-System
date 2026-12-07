@@ -43,8 +43,4 @@ This is a plan, not a record of completed work. Record actual contributions, tes
 
 Coverage results apply to the InputValidator class.
 
-### Git Information
 
-- Branch: feature/validation
-- Commit ID: Pending
-- Status: Implementation and testing completed; push pending.
