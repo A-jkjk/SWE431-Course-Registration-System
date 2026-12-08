@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>EnrollmentService.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">course-registration-system</a> &gt; <a href="index.source.html" class="el_package">registration</a> &gt; <span class="el_source">EnrollmentService.java</span></div><h1>EnrollmentService.java</h1><pre class="source lang-java linenums">package registration;
+
+// Member 3: Mohammed Salem Ekeibed
+public final class EnrollmentService {
+    private final WaitlistService waitlists;
+
+<span class="fc" id="L7">    public EnrollmentService(WaitlistService waitlists) { this.waitlists = waitlists; }</span>
+
+    /**
+     * Enrols a student whose input has already been validated and whose
+     * prerequisites have already been checked by RegistrationSystem.
+     *
+     * Decision order:
+     *   D1 already enrolled            -&gt; DUPLICATE   (no state change)
+     *   D2 already on the waitlist     -&gt; DUPLICATE   (no state change)
+     *   D3 a seat is available         -&gt; ENROLLED    (student added to the enrolment set)
+     *   D4 course is full, join queue  -&gt; WAITLISTED  (delegated to WaitlistService)
+     *      join refused by the queue   -&gt; DUPLICATE
+     *
+     * @return the outcome of the enrolment attempt; never null
+     */
+    public EnrollmentResult enrollEligible(Student student, Course course) {
+<span class="fc" id="L23">        String studentId = student.id();</span>
+
+        // D1: a student already holding a seat must not take a second one.
+<span class="fc bfc" id="L26" title="All 2 branches covered.">        if (course.enrolled.contains(studentId)) {</span>
+<span class="fc" id="L27">            return EnrollmentResult.DUPLICATE;</span>
+        }
+
+        // D2: a student already waiting must not be queued or seated twice.
+<span class="fc bfc" id="L31" title="All 2 branches covered.">        if (course.waitlist.contains(studentId)) {</span>
+<span class="fc" id="L32">            return EnrollmentResult.DUPLICATE;</span>
+        }
+
+        // D3: capacity check; availableSeats() == 0 means the course is full.
+<span class="pc bpc" id="L36" title="1 of 2 branches missed.">        if (course.availableSeats() &gt; 0) {</span>
+<span class="fc" id="L37">            course.enrolled.add(studentId);</span>
+<span class="fc" id="L38">            return EnrollmentResult.ENROLLED;</span>
+        }
+
+        // D4: the course is full, so the waitlist owner decides the outcome.
+<span class="nc bnc" id="L42" title="All 2 branches missed.">        return waitlists.join(student, course)</span>
+<span class="nc" id="L43">                ? EnrollmentResult.WAITLISTED</span>
+<span class="nc" id="L44">                : EnrollmentResult.DUPLICATE;</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

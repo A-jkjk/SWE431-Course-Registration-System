@@ -179,15 +179,23 @@ P4 requires `WaitlistService.join` to return `true`. That method belongs to memb
 `UnsupportedOperationException`. `WaitlistService` is declared `final`, so it cannot be
 subclassed or mocked to supply a return value.
 
-Edge E9 (D3 false) is therefore covered today by a different invocation:
+Edge E9 (D3 false) is therefore exercised today by a different invocation:
 
 - **EN05 `fullCourseIsDelegatedToTheWaitlistService`** drives the method to N8 on a full
   course and asserts that the `UnsupportedOperationException` propagates, together with the
   enrolment set and seat count being unchanged. This proves the full-course branch genuinely
   delegates to `WaitlistService` rather than granting an extra seat or discarding the
-  request, so the partial path N1→N2→N4→N6→N8 is exercised.
+  request, so the partial path N1→N2→N4→N6→N8 really is executed.
 
-After `feature/waitlist` is merged, EN05 is removed and EN08 is enabled, which completes P4.
+**EN05 earns no coverage credit for that branch, however.** JaCoCo places its probe at the
+*end* of a basic block, so a block left through a thrown exception is recorded as never
+executed. Because `join` throws at N8, the measured report marks edge E9 and the whole of
+N8 as missed even though the test demonstrably reaches them. The measured figures in
+section 8 are reported as JaCoCo produces them, not as the path analysis would suggest;
+this is a limitation of probe-based instrumentation, not a gap in the test.
+
+After `feature/waitlist` is merged, EN05 is removed and EN08 is enabled, which completes P4
+and lets E9 be credited.
 
 ### 7.2 Why P5 is infeasible through the public method
 
@@ -211,18 +219,44 @@ report.
 
 ## 8. Coverage implications
 
+### 8.1 Path analysis
+
 | Measure | Value | Note |
 |---|---|---|
 | Basis paths required | 5 | V(G) = 5 |
 | Basis paths executed and passing | 3 | P1, P2, P3 |
 | Basis paths blocked on another member | 1 | P4, pending `WaitlistService.join` |
 | Basis paths infeasible by construction | 1 | P5, justified in 7.2 |
-| Decision outcomes exercised | 6 of 8 | D1 T/F, D2 T/F, D3 T/F |
-| Decision outcomes not exercised | 2 of 8 | D4 T (blocked), D4 F (infeasible) |
 
-After the waitlist branch is merged, D4 true becomes covered, giving 7 of 8 decision
-outcomes. D4 false stays uncovered for the structural reason given in 7.2, so full branch
-coverage of this method is not attainable while the upstream guards remain in place.
+### 8.2 Measured JaCoCo coverage
+
+Figures taken from `mvn clean verify`, class `registration.EnrollmentService`.
+
+| Metric | Covered | Missed | Coverage |
+|---|---|---|---|
+| Instruction | 33 | 10 | 76.7% |
+| Branch | 5 | 3 | 62.5% |
+| Line | 9 | 3 | 75.0% |
+| Cyclomatic complexity | 4 | 2 | 66.7% |
+| Method | 2 | 0 | 100% |
+
+For `enrollEligible` alone, excluding the constructor: 27 of 37 instructions (73.0%),
+5 of 8 branches (62.5%), 8 of 11 lines (72.7%), 3 of 5 complexity (60.0%).
+
+The three missed branches and three missed lines are accounted for exactly:
+
+| Source line | Decision | Missed | Reason |
+|---|---|---|---|
+| 36 | D3 `availableSeats() > 0` | 1 branch (false) | executed by EN05, but not credited – see 7.1 |
+| 42 | D4 `waitlists.join(...)` | 2 branches, 3 lines | D4 true blocked (7.1), D4 false infeasible (7.2) |
+
+### 8.3 Expected coverage after the waitlist branch merges
+
+Enabling EN08 credits edge E9 and D4 true, which raises branch coverage to **7 of 8
+(87.5%)** and removes all three missed lines. D4 false stays uncovered for the structural
+reason given in 7.2, so 100% branch coverage of this method is not attainable while the
+upstream duplicate guards remain in place. That residual gap is deliberate and documented
+rather than an untested branch.
 
 ## 9. Conclusion
 
