@@ -1,6 +1,5 @@
 package registration;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -15,6 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 // Owner: Mohammed Salem Ekeibed (220513033)
 // Unit under test: EnrollmentService.enrollEligible (course capacity and duplicate enrolment).
 // Inputs are already validated and eligible, as RegistrationSystem guarantees.
+// EN05 was a temporary invocation that asserted delegation to the then-unimplemented
+// WaitlistService. It was retired when feature/waitlist merged and EN08 took over the
+// full-course case, so the EN0x numbering deliberately skips 5.
 class EnrollmentServiceTest {
 
     private final EnrollmentService enrollment = new EnrollmentService(new WaitlistService());
@@ -88,22 +90,6 @@ class EnrollmentServiceTest {
         assertEquals(Set.of(OTHER), course.enrolledStudents());
     }
 
-    // EN05 - boundary case, the course is full (availableSeats() == 0, path D1F-D2F-D3F-D4).
-    // WaitlistService.join is still an unimplemented stub owned by member 5, so it throws.
-    // Letting that exception surface proves the full-course branch really does delegate,
-    // rather than silently granting an extra seat or dropping the request.
-    @Test
-    void fullCourseIsDelegatedToTheWaitlistService() {
-        Course course = course(1, OTHER);
-        assertEquals(0, course.availableSeats(), "precondition: the course is full");
-
-        assertThrows(UnsupportedOperationException.class,
-                () -> enrollment.enrollEligible(student(ME), course));
-
-        assertEquals(Set.of(OTHER), course.enrolledStudents());
-        assertEquals(0, course.availableSeats());
-    }
-
     // EN06, EN07 - invalid case, a course cannot exist with a non-positive capacity.
     @ParameterizedTest
     @ValueSource(ints = {0, -1})
@@ -112,11 +98,12 @@ class EnrollmentServiceTest {
                 () -> new Course("SWE431", capacity, Set.of()));
     }
 
-    // EN08 - the WAITLISTED outcome of the same branch as EN05.
+    // EN08 - boundary case, the course is full, so the request is queued
+    // (availableSeats() == 0, path D1F-D2F-D3F-D4T).
     @Test
-    @Disabled("Enable once feature/waitlist implements WaitlistService.join (owner: Deya Eddin Ghanem).")
     void waitlistsStudentWhenCourseIsFull() {
         Course course = course(1, OTHER);
+        assertEquals(0, course.availableSeats(), "precondition: the course is full");
 
         EnrollmentResult result = enrollment.enrollEligible(student(ME), course);
 

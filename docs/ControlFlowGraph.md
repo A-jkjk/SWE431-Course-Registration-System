@@ -166,55 +166,63 @@ a basis set.
 | P1 | Yes | EN03 `rejectsDuplicateEnrollment` | PASS |
 | P2 | Yes | EN04 `rejectsStudentAlreadyOnTheWaitlist` | PASS |
 | P3 | Yes | EN01 `enrollsStudentWhenSeatIsAvailable`, EN02 `enrollsStudentIntoTheLastRemainingSeat` | PASS |
-| P4 | Yes, but blocked | EN08 `waitlistsStudentWhenCourseIsFull` | SKIPPED (`@Disabled`) |
-| P5 | No – see 7.2 | none | not executed |
+| P4 | Yes | EN08 `waitlistsStudentWhenCourseIsFull` | PASS |
+| P5 | No – see 7.2 | none | not executable |
 
 EN01 and EN02 both traverse P3; EN02 is retained because it pins the capacity boundary
 (`availableSeats()` moving from 1 to 0), which path coverage alone does not express.
 
-### 7.1 Why P4 is currently blocked
+**Every feasible basis path is covered by a passing invocation.** The one uncovered path is
+shown in 7.2 to be unreachable through the public method.
 
-P4 requires `WaitlistService.join` to return `true`. That method belongs to member 5
-(Deya Eddin Ghanem) on `feature/waitlist` and is still an unimplemented stub that throws
-`UnsupportedOperationException`. `WaitlistService` is declared `final`, so it cannot be
-subclassed or mocked to supply a return value.
+### 7.1 How P4 came to be covered, and one measurement artefact worth recording
 
-Edge E9 (D3 false) is therefore exercised today by a different invocation:
+P4 requires `WaitlistService.join` to return `true`. While this branch was being developed
+that method was an unimplemented stub owned by member 5 (Deya Eddin Ghanem) that threw
+`UnsupportedOperationException`, and `WaitlistService` is declared `final`, so it could not
+be subclassed or mocked to supply a return value. EN08 was therefore written and annotated
+`@Disabled`, and a temporary invocation, EN05 `fullCourseIsDelegatedToTheWaitlistService`,
+stood in for it by asserting that the exception propagated out of `enrollEligible` on a
+full course. That proved the full-course branch really did delegate rather than granting an
+extra seat or discarding the request.
 
-- **EN05 `fullCourseIsDelegatedToTheWaitlistService`** drives the method to N8 on a full
-  course and asserts that the `UnsupportedOperationException` propagates, together with the
-  enrolment set and seat count being unchanged. This proves the full-course branch genuinely
-  delegates to `WaitlistService` rather than granting an extra seat or discarding the
-  request, so the partial path N1→N2→N4→N6→N8 really is executed.
+Measuring that temporary invocation produced a result worth keeping in this document.
+**JaCoCo gave it no coverage credit at all.** The tool places its probe at the *end* of a
+basic block, so a block left through a thrown exception is recorded as never executed: the
+report marked edge E9 and the whole of N8 as missed even though the test demonstrably
+reached them. Measured branch coverage was 5 of 8 while path analysis said 6 of 8 outcomes
+were being exercised, and the discrepancy was entirely this artefact, not a gap in the
+tests.
 
-**EN05 earns no coverage credit for that branch, however.** JaCoCo places its probe at the
-*end* of a basic block, so a block left through a thrown exception is recorded as never
-executed. Because `join` throws at N8, the measured report marks edge E9 and the whole of
-N8 as missed even though the test demonstrably reaches them. The measured figures in
-section 8 are reported as JaCoCo produces them, not as the path analysis would suggest;
-this is a limitation of probe-based instrumentation, not a gap in the test.
-
-After `feature/waitlist` is merged, EN05 is removed and EN08 is enabled, which completes P4
-and lets E9 be credited.
+`feature/waitlist` has since been merged. EN05 has been removed, EN08 has been enabled, and
+P4 is now covered by a passing invocation that returns `WAITLISTED` normally, so the
+artefact no longer affects the measurement. The EN0x numbering deliberately skips 5 to keep
+the retired invocation traceable.
 
 ### 7.2 Why P5 is infeasible through the public method
 
-P5 requires D4 to be false, that is `join` refusing the student. Per its documented
-contract, `join` refuses only a student who is already enrolled or already queued, and it
-queues only for a full course. When N8 is reached:
+P5 requires D4 to be false, that is `join` refusing the student. The merged implementation
+of `WaitlistService.join` returns `false` in exactly two situations, and throws rather than
+returning for null or empty input:
+
+- the course still has a free seat, `availableSeats() > 0`;
+- the student is already in `course.enrolled` or already in `course.waitlist`.
+
+When N8 is reached in `enrollEligible`:
 
 - D1 was false, so the student is **not** enrolled;
 - D2 was false, so the student is **not** queued;
 - D3 was false, so the course **is** full.
 
-All three of `join`'s refusal conditions are already excluded by the upstream guards, so a
-contract-honouring `join` always returns `true` at N8. P5 is an unreachable defensive
-branch, and no test can execute it without violating the dependency's contract.
+Every refusal condition in the merged `join` is already excluded by the upstream guards, so
+`join` always returns `true` at N8 and P5 cannot be executed through this method. This was
+first argued from the method's documented contract while it was still a stub; it has now
+been re-checked against the delivered implementation and holds exactly.
 
-It is kept in the code deliberately. If `WaitlistService` later gains an additional refusal
-reason, for example a maximum queue length, D4 false becomes reachable and the method
-already answers with DUPLICATE rather than reporting a place in a queue the student never
-received. This is the documented reason the branch will remain uncovered in the JaCoCo
+The branch is kept in the code deliberately. If `WaitlistService` later gains an additional
+refusal reason, for example a maximum queue length, D4 false becomes reachable and the
+method already answers with DUPLICATE rather than reporting a place in a queue the student
+never received. This is the documented reason the branch remains uncovered in the JaCoCo
 report.
 
 ## 8. Coverage implications
@@ -224,46 +232,62 @@ report.
 | Measure | Value | Note |
 |---|---|---|
 | Basis paths required | 5 | V(G) = 5 |
-| Basis paths executed and passing | 3 | P1, P2, P3 |
-| Basis paths blocked on another member | 1 | P4, pending `WaitlistService.join` |
+| Basis paths executed and passing | 4 | P1, P2, P3, P4 |
 | Basis paths infeasible by construction | 1 | P5, justified in 7.2 |
 
 ### 8.2 Measured JaCoCo coverage
 
-Figures taken from `mvn clean verify`, class `registration.EnrollmentService`.
+Figures taken from `mvn clean verify` after `feature/waitlist` was merged, class
+`registration.EnrollmentService`.
 
 | Metric | Covered | Missed | Coverage |
 |---|---|---|---|
-| Instruction | 33 | 10 | 76.7% |
-| Branch | 5 | 3 | 62.5% |
-| Line | 9 | 3 | 75.0% |
-| Cyclomatic complexity | 4 | 2 | 66.7% |
+| Instruction | 42 | 1 | 97.7% |
+| Branch | 7 | 1 | 87.5% |
+| Line | 11 | 1 | 91.7% |
+| Cyclomatic complexity | 5 | 1 | 83.3% |
 | Method | 2 | 0 | 100% |
 
-For `enrollEligible` alone, excluding the constructor: 27 of 37 instructions (73.0%),
-5 of 8 branches (62.5%), 8 of 11 lines (72.7%), 3 of 5 complexity (60.0%).
+For `enrollEligible` alone, excluding the constructor: 36 of 37 instructions (97.3%),
+7 of 8 branches (87.5%), 10 of 11 lines (90.9%), 4 of 5 complexity (80.0%).
 
-The three missed branches and three missed lines are accounted for exactly:
+The single missed branch and single missed line are accounted for exactly:
 
 | Source line | Decision | Missed | Reason |
 |---|---|---|---|
-| 36 | D3 `availableSeats() > 0` | 1 branch (false) | executed by EN05, but not credited – see 7.1 |
-| 42 | D4 `waitlists.join(...)` | 2 branches, 3 lines | D4 true blocked (7.1), D4 false infeasible (7.2) |
+| 42 | D4 `waitlists.join(...)` | 1 branch (false) | P5, infeasible by construction – see 7.2 |
+| 44 | `: EnrollmentResult.DUPLICATE` | 1 line | the statement reached only by that branch |
 
-### 8.3 Expected coverage after the waitlist branch merges
+Nothing else in the class is uncovered. D1, D2 and D3 each have both outcomes exercised,
+and both methods are entered.
 
-Enabling EN08 credits edge E9 and D4 true, which raises branch coverage to **7 of 8
-(87.5%)** and removes all three missed lines. D4 false stays uncovered for the structural
-reason given in 7.2, so 100% branch coverage of this method is not attainable while the
-upstream duplicate guards remain in place. That residual gap is deliberate and documented
-rather than an untested branch.
+### 8.3 Change from the pre-integration measurement
+
+| Metric | Before merge | After merge |
+|---|---|---|
+| Instruction | 76.7% | 97.7% |
+| Branch | 62.5% | 87.5% |
+| Line | 75.0% | 91.7% |
+| Complexity | 66.7% | 83.3% |
+| Skipped invocations | 1 | 0 |
+
+The pre-integration analysis in this document predicted 7 of 8 branches, or 87.5%, once
+EN08 could be enabled. The measured result matches that prediction. 100% branch coverage of
+this method is not attainable while the upstream duplicate guards remain in place, and that
+residual gap is a deliberate defensive branch rather than an untested one.
 
 ## 9. Conclusion
 
 The control flow graph of `enrollEligible` has 11 nodes and 14 edges, giving a cyclomatic
 complexity of 5, confirmed by three independent formulas. Five independent basis paths were
-derived. Three are covered by passing JUnit invocations, one is written and disabled pending
-another member's implementation, and one was shown to be unreachable through the public
-method because of the upstream duplicate guards. Separating the blocked path from the
-infeasible path is what distinguishes missing tests from code that cannot be reached, and
-both are recorded here rather than left as unexplained gaps in the coverage report.
+derived. Four are feasible and all four are covered by passing JUnit invocations. The fifth
+was shown to be unreachable through the public method, first from the dependency's
+documented contract and then re-checked against the delivered implementation, because the
+upstream duplicate guards exclude every condition under which the waitlist is permitted to
+refuse a student.
+
+Two results from this analysis are worth carrying into the group's integration testing.
+Distinguishing an infeasible path from an untested one turns an uncovered branch into a
+documented structural fact rather than an unexplained gap. And a branch exercised only by a
+thrown exception earns no JaCoCo credit, because the tool's probes sit at the end of a basic
+block, so measured coverage can understate what the tests actually execute.

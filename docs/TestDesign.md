@@ -159,27 +159,31 @@ State columns record the enrolment set, remaining seats and the waitlist queue.
 | EN02 | capacity 2, enrolled {OTHER}, 1 seat left | enrol ME | ENROLLED; enrolled {OTHER, ME}, 0 seats left, queue empty | Boundary, the last remaining seat | As expected | PASS |
 | EN03 | capacity 3, enrolled {ME} | enrol ME | DUPLICATE; enrolled {ME} unchanged, 2 seats left, queue empty | Invalid, a student may not hold two seats | As expected | PASS |
 | EN04 | capacity 1, enrolled {OTHER}, queue [ME] | enrol ME | DUPLICATE; queue [ME] unchanged, enrolled {OTHER} unchanged | Invalid, a student may not be queued twice | As expected | PASS |
-| EN05 | capacity 1, enrolled {OTHER}, 0 seats left | enrol ME | Request delegated to `WaitlistService`; enrolled {OTHER} and 0 seats left unchanged | Boundary, the first request that must not be seated | `UnsupportedOperationException` from the unimplemented delegate, state unchanged | PASS |
+| EN05 | – | – | – | Temporary invocation used before integration, superseded by EN08 | Removed from the suite | RETIRED |
 | EN06 | none | `new Course("SWE431", 0, {})` | IllegalArgumentException | Invalid, capacity at the rejected boundary | Exception | PASS |
 | EN07 | none | `new Course("SWE431", -1, {})` | IllegalArgumentException | Invalid, capacity below the boundary | Exception | PASS |
-| EN08 | capacity 1, enrolled {OTHER}, 0 seats left | enrol ME | WAITLISTED; queue [ME], enrolled {OTHER} unchanged | Valid, the full-course outcome | Not executed | SKIPPED |
+| EN08 | capacity 1, enrolled {OTHER}, 0 seats left | enrol ME | WAITLISTED; queue [ME], enrolled {OTHER} unchanged, 0 seats left | Boundary, the first request that must not be seated | As expected | PASS |
 
-EN06 and EN07 are the two invocations of one `@ParameterizedTest`. EN08 is written and
-annotated `@Disabled`: it asserts the WAITLISTED outcome, which cannot be produced until
-member 5 implements `WaitlistService.join` on `feature/waitlist`. `WaitlistService` is
-declared `final`, so it cannot be mocked to supply a return value in the meantime. EN05
-covers the same branch as far as the delegation itself, which is why the full-course case is
-not left untested while that dependency is outstanding. Eight invocations were delivered
-against the six originally planned.
+EN06 and EN07 are the two invocations of one `@ParameterizedTest`.
+
+EN05 and EN08 record a dependency that has since been resolved. While this branch was being
+developed, `WaitlistService.join` was an unimplemented stub owned by member 5 and
+`WaitlistService` is declared `final`, so it could not be mocked to supply a return value.
+EN08, which asserts the WAITLISTED outcome, was therefore written and annotated `@Disabled`,
+and EN05 stood in for it by asserting that the delegation itself happened. After
+`feature/waitlist` merged, EN05 was removed and EN08 was enabled; EN08 now passes. The EN0x
+numbering deliberately skips 5 so the retired invocation stays traceable. Seven invocations
+are executed, against the six originally planned.
 
 ### JUnit Testing Techniques
 
 - `@Test` for individual test cases.
 - `@ParameterizedTest` with `@ValueSource(ints = {0, -1})` for the invalid capacities.
 - `assertEquals` for the returned `EnrollmentResult` and for the resulting system state.
-- `assertThrows` for `IllegalArgumentException` and for the delegation in EN05.
+- `assertThrows` for `IllegalArgumentException` on the invalid capacities.
 - `assertTrue` for enrolment-set membership and for an empty queue.
-- `@Disabled` with a written reason for the invocation blocked by another member's work.
+- `@Disabled` with a written reason, used while one invocation was blocked by another
+  member's unfinished work and removed once that dependency was delivered.
 - Assertions on `enrolledStudents()`, `availableSeats()` and `waitingStudents()` so every
   rejected request is shown to leave system state unchanged, not merely to return the right
   enum value.
@@ -190,55 +194,63 @@ Command: `mvn "-Dtest=EnrollmentServiceTest" test`
 
 | Metric | Result |
 |---|---|
-| Total declared invocations | 8 |
+| Total invocations | 7 |
 | Executed | 7 |
 | Passed | 7 |
 | Failures | 0 |
 | Errors | 0 |
-| Skipped | 1 (EN08, blocked on `WaitlistService.join`) |
-| Test execution time | 0.036 seconds |
+| Skipped | 0 |
+| Test execution time | 0.035 seconds |
 | Build status | BUILD SUCCESS |
 
-Run with the whole suite via `mvn clean verify`: 23 invocations, 0 failures, 0 errors,
-1 skipped, BUILD SUCCESS. Raw output is kept in `docs/evidence/capacity/`, as
-`registration.EnrollmentServiceTest.txt` for the individual run and
+Run with the whole suite via `mvn clean verify` after `feature/waitlist` merged:
+28 invocations, 0 failures, 0 errors, 0 skipped, BUILD SUCCESS. Raw output is kept in
+`docs/evidence/capacity/`, as `registration.EnrollmentServiceTest.txt` for this class and
 `suite-run-summary.txt` for the full-suite run.
+
+Before integration the same class reported 8 declared invocations with 7 executed, 7 passed
+and 1 skipped, and the suite reported 23 invocations with 1 skipped.
 
 ### Actual JaCoCo Coverage – EnrollmentService
 
 | Metric | Covered | Missed | Result |
 |---|---|---|---|
-| Instruction coverage | 33 | 10 | 76.7% |
-| Branch coverage | 5 | 3 | 62.5% |
-| Line coverage | 9 | 3 | 75.0% |
-| Cyclomatic complexity | 4 | 2 | 66.7% |
+| Instruction coverage | 42 | 1 | 97.7% |
+| Branch coverage | 7 | 1 | 87.5% |
+| Line coverage | 11 | 1 | 91.7% |
+| Cyclomatic complexity | 5 | 1 | 83.3% |
 | Method coverage | 2 | 0 | 100% |
 
-Coverage is below the validation class's 100% for a reason that is structural rather than a
-missing test, and it is analysed in full in ControlFlowGraph.md:
+Change against the pre-integration measurement, when `WaitlistService` was still a stub:
+instruction 76.7% to 97.7%, branch 62.5% to 87.5%, line 75.0% to 91.7%, complexity 66.7% to
+83.3%.
 
-- One missed branch is D3 false, the full-course route. EN05 does execute it, but JaCoCo
-  places its probe at the end of a basic block, so a block left through a thrown exception
-  is recorded as never executed. The branch is exercised and simply not credited.
-- Two missed branches are the outcomes of D4, the call to `WaitlistService.join`. D4 true is
-  blocked by that unimplemented dependency. D4 false is unreachable through the public
-  method, because D1, D2 and D3 already exclude every condition under which `join` is
-  allowed to refuse a student.
-
-Enabling EN08 after `feature/waitlist` merges raises branch coverage to 7 of 8, or 87.5%.
-The remaining branch is a deliberate defensive case and is documented as such.
+One branch remains uncovered, and it is structural rather than a missing test. It is the
+false outcome of the call to `WaitlistService.join`, reached only if the waitlist refuses a
+student. The merged implementation refuses only a student who already holds a seat, who is
+already queued, or whose course still has a free seat, and the three guards earlier in
+`enrollEligible` exclude all three before that call is made. The branch therefore cannot be
+executed through the public method. It is retained as a defensive answer in case the
+waitlist later gains another refusal reason, such as a maximum queue length. The full
+argument, together with the control flow graph and the basis-path analysis behind it, is in
+ControlFlowGraph.md sections 7.2 and 8.
 
 ### Conclusion
 
-Seven of eight invocations executed and all seven passed; the eighth is written, disabled
-and attributed to an outstanding dependency. Equivalence class partitioning separated the
-free-seat, full-course and duplicate classes, and boundary value analysis fixed the test
-inputs on either side of the capacity boundary at `availableSeats()` 1 and 0. Every
-rejection case asserts that system state is unchanged, so the tests check behaviour rather
-than only return values. White-box analysis of the method gave a cyclomatic complexity of 5
-and five basis paths, of which three are covered by passing invocations, one is blocked and
-one was shown to be unreachable; this accounts for every uncovered branch in the JaCoCo
-report.
+All seven invocations executed and all seven passed, with nothing skipped. Equivalence
+class partitioning separated the free-seat, full-course and duplicate classes, and boundary
+value analysis fixed the test inputs on either side of the capacity boundary at
+`availableSeats()` 1 and 0. Every rejection case asserts that system state is unchanged, so
+the tests check behaviour rather than only return values. White-box analysis of the method
+gave a cyclomatic complexity of 5 and five basis paths: four are feasible and all four are
+covered by passing invocations, and the fifth was shown to be unreachable through the public
+method. That accounts for the single uncovered branch in the JaCoCo report.
+
+The dependency on another member's work was handled by writing the blocked invocation up
+front, disabling it with a stated reason, and covering the same branch temporarily, rather
+than leaving the full-course case untested until integration. On merge the temporary
+invocation was retired and the blocked one enabled, and the measured coverage matched the
+87.5% this document had predicted beforehand.
 
 - Maymouna Salameh (5 planned invocations): no prerequisites, all completed, some missing, none completed, rejected enrollment leaves state unchanged.
 - Mohammed Salem Ekeibed (6 planned invocations): available seat, last seat, full, duplicate enrollment, duplicate waitlist, invalid course capacity.

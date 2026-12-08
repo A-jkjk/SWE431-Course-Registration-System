@@ -1,10 +1,12 @@
 Command: mvn clean verify
 Date: 2026-12-08
-Full suite run, all member test classes:
+Full suite run after feature/waitlist was merged:
 
+Running registration.WaitlistServiceTest
+Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in registration.WaitlistServiceTest
 Running registration.InputValidatorTest
-Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.043 s -- in registration.InputValidatorTest
+Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in registration.InputValidatorTest
 Running registration.EnrollmentServiceTest
-Tests run: 8, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.008 s -- in registration.EnrollmentServiceTest
-Tests run: 23, Failures: 0, Errors: 0, Skipped: 1
+Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in registration.EnrollmentServiceTest
+Tests run: 28, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS

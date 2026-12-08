@@ -33,14 +33,14 @@ public final class EnrollmentService {
         }
 
         // D3: capacity check; availableSeats() == 0 means the course is full.
-<span class="pc bpc" id="L36" title="1 of 2 branches missed.">        if (course.availableSeats() &gt; 0) {</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">        if (course.availableSeats() &gt; 0) {</span>
 <span class="fc" id="L37">            course.enrolled.add(studentId);</span>
 <span class="fc" id="L38">            return EnrollmentResult.ENROLLED;</span>
         }
 
         // D4: the course is full, so the waitlist owner decides the outcome.
-<span class="nc bnc" id="L42" title="All 2 branches missed.">        return waitlists.join(student, course)</span>
-<span class="nc" id="L43">                ? EnrollmentResult.WAITLISTED</span>
+<span class="pc bpc" id="L42" title="1 of 2 branches missed.">        return waitlists.join(student, course)</span>
+<span class="fc" id="L43">                ? EnrollmentResult.WAITLISTED</span>
 <span class="nc" id="L44">                : EnrollmentResult.DUPLICATE;</span>
     }
 }
