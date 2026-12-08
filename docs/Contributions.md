@@ -60,6 +60,14 @@ Technique: equivalence class partitioning and boundary cases on the number of co
 | EL05 | SWE201 | None | INELIGIBLE; enrolled list and waitlist empty, 2 seats | Rejection must not change state | As expected | PASS |
 
 Results: 5 tests run, 0 failures, 0 errors, 0 skipped.
+### JaCoCo Coverage – EligibilityService
+
+| Metric | Result |
+|---|---|
+| Instruction coverage | 100% (9/9) |
+| Branch coverage | N/A (no branches) |
+| Line coverage | 100% (2/2) |
+| Method coverage | 100% (2/2) |
 
 ## Member 5 – Deya Eddin Ghanem (220513098)
 
