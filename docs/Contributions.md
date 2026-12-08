@@ -1,6 +1,6 @@
 # Planned responsibilities
 
-This is a plan, not a record of completed work. Record actual contributions, test results and commit IDs after implementation.
+The following table defines the planned responsibilities of each group member. Actual contributions, testing results and coverage results are documented below.
 
 | Member | ID | Branch | Source/test class |
 |---|---|---|---|
@@ -47,38 +47,23 @@ Coverage results apply to the InputValidator class.
 
 **Responsibility:** Course capacity, successful enrolment and duplicate enrolment.
 
-**Branch:** feature/capacity
-
 **Completed contributions:**
 
-- Implemented `EnrollmentService.enrollEligible`, covering the capacity check, the
-  duplicate-seat and duplicate-queue guards, and delegation of a full course to
-  `WaitlistService`.
-- Kept every shared class name, method signature and return type unchanged, and modified no
-  file belonging to another member.
-- Implemented 8 JUnit 5 invocations in `EnrollmentServiceTest`, of which 7 execute and pass.
-- Applied Equivalence Class Partitioning across the free-seat, full-course and duplicate
-  classes.
-- Applied Boundary Value Analysis on both sides of the capacity boundary, at
-  `availableSeats()` of 1 and 0.
-- Used a parameterized test for the invalid course capacities and exception assertions for
-  the rejected cases.
-- Asserted the resulting enrolment set, remaining seats and waitlist queue in every case, so
-  that rejected requests are shown to leave system state unchanged.
-- Executed the tests and recorded the actual results; raw surefire output is kept in
-  `docs/evidence/capacity/`.
+- Implemented `EnrollmentService.enrollEligible`, covering the capacity check, duplicate-seat and duplicate-queue guards, and delegation of a full course to `WaitlistService`.
+- Kept every shared class name, method signature and return type unchanged, and modified no file belonging to another member.
+- Implemented 8 JUnit 5 invocations in `EnrollmentServiceTest`, of which 7 executed and passed during initial testing.
+- Applied Equivalence Class Partitioning across the free-seat, full-course and duplicate classes.
+- Applied Boundary Value Analysis on both sides of the capacity boundary, at `availableSeats()` of 1 and 0.
+- Used a parameterized test for invalid course capacities and exception assertions for rejected cases.
+- Asserted the resulting enrolment set, remaining seats and waitlist queue to verify expected state changes and ensure rejected requests leave system state unchanged.
+- Executed the tests and recorded the actual results; raw Surefire output is kept in `docs/evidence/capacity/`.
 - Generated the JaCoCo coverage report and saved it to `docs/evidence/capacity/coverage/`.
-- Produced `ControlFlowGraph.md`: the control flow graph of `enrollEligible`, its cyclomatic
-  complexity calculated by three formulas, the five independent basis paths, and the mapping
-  from each path to the invocation that executes it.
-- Identified one basis path that is unreachable through the public method and documented why,
-  distinguishing an infeasible branch from an untested one.
-- Established that JaCoCo does not credit a block left through a thrown exception, which
-  explains one apparently uncovered branch that the tests do execute.
-- Documented the test cases, expected results, actual results and justifications in
-  `TestDesign.md`.
+- Produced `ControlFlowGraph.md`, including the control flow graph of `enrollEligible`, cyclomatic complexity calculations, five independent basis paths and their mapping to test cases.
+- Identified one infeasible basis path and documented why it is unreachable through the public method.
+- Documented the effect of exception-related execution on the measured JaCoCo coverage.
+- Documented the test cases, expected results, actual results and justifications in `TestDesign.md`.
 
-### Test Results
+### Initial Test Results
 
 | Metric | Result |
 |---|---|
@@ -93,24 +78,57 @@ Coverage results apply to the InputValidator class.
 | Line coverage | 75.0% |
 | Method coverage | 100% |
 
-Coverage results apply to the `EnrollmentService` class. Branch coverage is limited by one
-branch that is blocked by an outstanding dependency and one that is unreachable by
-construction; both are analysed in `ControlFlowGraph.md`.
+Coverage results apply to the `EnrollmentService` class and reflect the initial testing phase before integration with the completed `WaitlistService`.
 
-### Outstanding Dependency
+### Integration Follow-up
 
-`EnrollmentService` delegates a full course to `WaitlistService.join`, which is owned by
-member 5 and is still an unimplemented stub. One invocation, EN08
-`waitlistsStudentWhenCourseIsFull`, is therefore annotated `@Disabled`. After
-`feature/waitlist` is merged, EN08 must be enabled and EN05
-`fullCourseIsDelegatedToTheWaitlistService` removed, which raises branch coverage of the
-class to 87.5%. This is the only follow-up action this branch leaves for integration.
+During initial testing, `EnrollmentService` depended on the unfinished `WaitlistService.join` method. Therefore, EN08 (`waitlistsStudentWhenCourseIsFull`) was temporarily disabled.
 
-### Commits on feature/capacity
+The WaitlistService implementation has now been merged into the main branch. The remaining integration tasks are:
 
-| Commit | Change |
+- Enable EN08.
+- Review and remove or replace the temporary EN05 test (`fullCourseIsDelegatedToTheWaitlistService`) as appropriate.
+- Execute the updated test suite.
+- Regenerate the JaCoCo coverage report.
+- Update the documented test and coverage results based on the actual execution.
+
+## Member 5 – Deya Eddin Ghanem (220513098)
+
+**Responsibility:** Waitlist management functionality.
+
+**Completed contributions:**
+
+- Implemented the WaitlistService class for course registration management.
+- Developed waitlist operations and their associated business logic.
+- Implemented 6 JUnit 5 test invocations for WaitlistService.
+- Tested waitlist functionality using unit tests.
+- Executed the complete Maven test suite successfully.
+- Updated RegressionTesting.md with regression testing documentation.
+- Integrated the implementation with the latest main branch changes.
+- Generated and analyzed the JaCoCo coverage report.
+- Managed Git version control using the feature/waitlist branch.
+- Committed and pushed the implementation to GitHub.
+- Created Pull Request #3 for team review, which was successfully merged into main.
+
+### Test Results
+
+| Metric | Result |
 |---|---|
-| 57905ee | Implement enrollment capacity and duplicate handling |
-| b084055 | Add EnrollmentService JUnit tests with actual results |
-| d4d3a25 | Add control flow graph and cyclomatic complexity analysis |
-| final commit on the branch | Document enrollment test design and contributions |
+| Waitlist tests | 6 |
+| Passed | 6 |
+| Failed | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Total project tests at time of execution | 21 |
+| Project build | SUCCESS |
+
+### JaCoCo Coverage Results
+
+| Metric | Coverage |
+|---|---|
+| Instruction coverage | 80% |
+| Branch coverage | 70% |
+| Line coverage | 85% |
+| Method coverage | 100% |
+
+Coverage results apply specifically to the WaitlistService class.
