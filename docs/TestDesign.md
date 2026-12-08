@@ -258,3 +258,21 @@ invocation was retired and the blocked one enabled, and the measured coverage ma
 - Deya Eddin Ghanem (6 planned invocations): join full course, duplicate, not full, FIFO promotion, empty queue, no available seat.
 
 Record input, preconditions, expected output/state, justification, actual result and status for each executed test. Only count actual JUnit invocations.
+## Member 2 – Maymouna Salameh (230513607)
+
+### Enrollment Eligibility and Prerequisites
+
+**Source class:** EligibilityService.java
+**Test class:** EligibilityServiceTest.java
+
+Technique: equivalence class partitioning and boundary cases on the number of completed prerequisites.
+
+| Test ID | Prerequisites | Completed courses | Expected result / state | Justification | Actual | Status |
+|---|---|---|---|---|---|---|
+| EL01 | None | None | Eligible | Boundary: zero prerequisites | Eligible | PASS |
+| EL02 | SWE201, SWE301 | SWE201, SWE301 | Eligible | Valid: all completed | Eligible | PASS |
+| EL03 | SWE201, SWE301 | SWE201 | Not eligible | Boundary: one missing | Not eligible | PASS |
+| EL04 | SWE201, SWE301 | MAT101 | Not eligible | Invalid: none completed | Not eligible | PASS |
+| EL05 | SWE201 | None | INELIGIBLE; enrolled list and waitlist empty, 2 seats | Rejection must not change state | As expected | PASS |
+
+Results: 5 tests run, 0 failures, 0 errors, 0 skipped.
