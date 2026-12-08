@@ -1,6 +1,6 @@
 # Planned responsibilities
 
-This is a plan, not a record of completed work. Record actual contributions, test results and commit IDs after implementation.
+The following table defines the planned responsibilities of each group member. Actual contributions, testing results and coverage results are documented below.
 
 | Member | ID | Branch | Source/test class |
 |---|---|---|---|
@@ -85,7 +85,7 @@ Results: 5 tests run, 0 failures, 0 errors, 0 skipped.
 - Generated and analyzed the JaCoCo coverage report.
 - Managed Git version control using the feature/waitlist branch.
 - Committed and pushed the implementation to GitHub.
-- Created Pull Request #3 for team review.
+- Created Pull Request #3 for team review, which was successfully merged into main.
 
 ### Test Results
 
@@ -96,28 +96,16 @@ Results: 5 tests run, 0 failures, 0 errors, 0 skipped.
 | Failed | 0 |
 | Errors | 0 |
 | Skipped | 0 |
-| Total project tests | 21 |
+| Total project tests at time of execution | 21 |
 | Project build | SUCCESS |
 
 ### JaCoCo Coverage Results
 
-Coverage results apply specifically to the WaitlistService class.
-
 | Metric | Coverage |
-|---|---:|
+|---|---|
 | Instruction coverage | 80% |
 | Branch coverage | 70% |
 | Line coverage | 85% |
 | Method coverage | 100% |
 
-### Git Contribution
-
-| Metric | Result |
-|---|---|
-| Branch | feature/waitlist |
-| Commit ID | ed5a078 |
-| Files changed | 3 |
-| Insertions | 239 |
-| Deletions | 10 |
-| Pull Request | #3 |
-| PR Status | Open – Awaiting Review |
+Coverage results apply specifically to the WaitlistService class.
