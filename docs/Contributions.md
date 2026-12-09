@@ -185,9 +185,68 @@ Coverage results apply to the `EnrollmentService` class. The one remaining uncov
 | 1271f88 | Merge branch 'main' into feature/capacity (conflict resolution) |
 
 
+
 ## Member 4 – Bisan Ibrahim (220513038)
 
-<!-- To be completed by Bisan -->
+**Responsibility:** Course withdrawal functionality.
+
+**Completed contributions:**
+
+- Implemented `WithdrawalService` with constructor injection of `WaitlistService`.
+- Implemented the withdrawal operation to check whether a student is enrolled in the selected course.
+- Returned `false` when the student is not enrolled, without modifying the course state.
+- Removed the student from the enrolled list when withdrawal is successful.
+- Integrated waitlist promotion after a successful withdrawal when a waiting student exists and a seat is available.
+- Returned `true` after a successful withdrawal.
+- Implemented 5 JUnit 5 test invocations in `WithdrawalServiceTest`.
+- Tested successful withdrawal, withdrawal by a non-enrolled student, withdrawal of the last enrolled student, repeated withdrawal, and waitlist promotion.
+- Executed the withdrawal tests successfully as part of the complete project test suite.
+- Generated the JaCoCo coverage report and saved it in `docs/evidence/withdrawal/coverage/`.
+
+### Test Cases
+
+| Test ID | Scenario | Expected result | Status |
+|---|---|---|---|
+| WD01 | Student successfully withdraws from a course | Returns `true`; student is removed | PASS |
+| WD02 | Student is not enrolled | Returns `false`; course state remains unchanged | PASS |
+| WD03 | Last enrolled student withdraws | Returns `true`; enrolled list becomes empty | PASS |
+| WD04 | Student attempts to withdraw again | Returns `false` | PASS |
+| WD05 | Student withdraws while a waitlisted student exists | Returns `true`; waitlisted student is promoted | PASS |
+
+### Test Results
+
+| Metric | Result |
+|---|---|
+| Withdrawal tests | 5 |
+| Passed | 5 |
+| Failed | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Project total tests | 38 |
+| Project build | BUILD SUCCESS |
+
+### JaCoCo Coverage Results
+
+| Metric | Coverage |
+|---|---|
+| Instruction coverage | 100% |
+| Branch coverage | 83% |
+| Line coverage | 100% (9/9) |
+| Method coverage | 100% (2/2) |
+| Complexity coverage | 80% (4/5) |
+
+Coverage results apply specifically to the `WithdrawalService` class.
+
+### Git Contribution
+
+| Metric | Result |
+|---|---|
+| Branch | `feature/withdrawal` |
+| Implementation Pull Request | #6 (merged) |
+| Contributions documentation Pull Request | #7 (merged) |
+| Coverage evidence Pull Request | #8 (merged) |
+| Source class | `WithdrawalService` |
+| Test class | `WithdrawalServiceTest` |
 
 ## Member 5 – Deya Eddin Ghanem (220513098)
 
