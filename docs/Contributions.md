@@ -250,4 +250,54 @@ Coverage results apply specifically to the `WithdrawalService` class.
 
 ## Member 5 – Deya Eddin Ghanem (220513098)
 
-<!-- To be completed by Deya -->
+**Responsibility:** Waitlist management functionality.
+
+**Completed contributions:**
+
+- Implemented the WaitlistService class for course registration management.
+- Developed waitlist operations and their associated business logic.
+- Implemented 6 JUnit 5 test invocations for WaitlistService.
+- Tested waitlist functionality using unit tests.
+- Executed the complete Maven test suite successfully.
+- Updated RegressionTesting.md with regression testing documentation.
+- Integrated the implementation with the latest main branch changes.
+- Generated and analyzed the JaCoCo coverage report.
+- Managed Git version control using the feature/waitlist branch.
+- Committed and pushed the implementation to GitHub.
+- Created Pull Request #3 for team review, which was successfully merged into main.
+
+### Test Results
+
+| Metric | Result |
+|---|---|
+| Waitlist tests | 6 |
+| Passed | 6 |
+| Failed | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Total project tests at time of execution | 21 |
+| Project build | SUCCESS |
+
+### JaCoCo Coverage Results
+
+| Metric | Coverage |
+|---|---|
+| Instruction coverage | 80% |
+| Branch coverage | 70% |
+| Line coverage | 85% |
+| Method coverage | 100% |
+
+Coverage results apply specifically to the WaitlistService class.
+
+## Integrated Test Results
+
+Final integrated run on `main` using `mvn clean verify` (confirmed by the repository owner).
+
+| Metric | Result |
+|---|---|
+| Total tests | 38 |
+| Passed | 38 |
+| Failed | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Build | BUILD SUCCESS |
