@@ -44,3 +44,44 @@ This is a plan, not a record of completed work. Record actual contributions, tes
 Coverage results apply to the InputValidator class.
 
 
+## Member 4 – Bisan Ibrahim (220513038)
+
+**Responsibility:** Course withdrawal functionality.
+
+**Completed contributions:**
+
+- Implemented the `WithdrawalService` class.
+- Implemented student withdrawal from course enrollment.
+- Implemented automatic promotion of the next waiting student after a successful withdrawal.
+- Implemented handling for students who are not enrolled, returning false without changing the course state.
+- Implemented 5 JUnit 5 test invocations.
+- Tested successful withdrawal.
+- Tested withdrawal when the student is not enrolled.
+- Tested withdrawal of the last enrolled student.
+- Tested repeated withdrawal.
+- Tested waitlist promotion after withdrawal.
+- Executed the Maven test suite successfully.
+- Committed and pushed the implementation to GitHub.
+
+### Test Results
+
+| Metric | Result |
+|---|---|
+| WithdrawalService tests | 5 |
+| Passed | 5 |
+| Failed | 0 |
+| Errors | 0 |
+| Skipped | 0 |
+| Project total tests | 20 |
+| Project build | BUILD SUCCESS |
+
+### Git Contribution
+
+| Metric | Result |
+|---|---|
+| Branch | `feature/withdrawal` |
+| Commit ID | `805c75d` |
+| Pull Request | #6 |
+| Source class | WithdrawalService |
+| Test class | WithdrawalServiceTest |
+
